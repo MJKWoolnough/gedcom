@@ -1,5 +1,5 @@
 // Package gedcom implements a parser to read genealogical data in a standard format.
-package gedcom // import "vimagination.zapto.org/gedcom"
+package gedcom
 
 import (
 	"errors"
