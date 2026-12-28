@@ -5,9 +5,40 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"testing"
 
 	"vimagination.zapto.org/gedcom"
 )
+
+func TestAllowUnknownRootTag(t *testing.T) {
+	const input = "0 HEAD\n0 CUSTOM\n1 DETAIL data\n0 @I1@ INDI\n0 TRLR\n"
+
+	for _, test := range [...]struct {
+		Options []gedcom.Option
+		Err     error
+	}{
+		{[]gedcom.Option{gedcom.AllowMissingRequired}, gedcom.ErrUnknownTag},
+		{[]gedcom.Option{gedcom.AllowMissingRequired, gedcom.AllowUnknownTags}, nil},
+	} {
+		r := gedcom.NewReader(strings.NewReader(input), test.Options...)
+		if _, err := r.Record(); err != nil {
+			t.Fatal(err)
+		}
+
+		record, err := r.Record()
+		if !errors.Is(err, test.Err) {
+			t.Fatalf("expected %v, got %v", test.Err, err)
+		}
+
+		if line, ok := record.(gedcom.Line); !ok || len(line.Sub) != 1 {
+			t.Fatalf("expected an unknown record with one child, got %#v", record)
+		}
+
+		if next, err := r.Record(); err != nil || next == nil || next.Type() != gedcom.RecordIndividual {
+			t.Fatalf("expected an individual after the unknown record, got %T, %v", next, err)
+		}
+	}
+}
 
 func ExampleNewReader() {
 	const gedcomFile = `0 HEAD

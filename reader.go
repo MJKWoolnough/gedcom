@@ -177,7 +177,7 @@ func (r *Reader) Record() (Record, error) {
 		case "SUBN":
 			record = &SubmitterRecord{}
 		default:
-			if lines[0].tag[0] == '_' {
+			if r.options.allowUnknownTags || lines[0].tag[0] == '_' {
 				return plines, nil
 			}
 
